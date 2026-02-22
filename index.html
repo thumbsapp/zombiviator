@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZOMBIVIATOR · MEDIUM · SURVIVAL PULSE</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:radial-gradient(circle at 30% 20%, #0b0d1e, #020514); min-height:100vh; display:flex; align-items:center; justify-content:center; font-family:'Segoe UI','Orbitron',sans-serif; padding:20px; }
+    .game-area { max-width:1200px; width:100%; background:rgba(8,15,26,0.8); backdrop-filter:blur(10px); border:3px solid #0ff; border-radius:70px; padding:30px 25px; box-shadow:0 0 40px #0ff, inset 0 0 20px #00b8b8; }
+    h1 { text-align:center; font-size:3.5rem; font-weight:800; letter-spacing:6px; color:white; text-shadow:0 0 10px cyan,0 0 30px blue,0 0 60px darkblue; margin-bottom:5px; }
+    .badge { text-align:center; font-size:1.5rem; color:#ffdb9d; text-shadow:0 0 8px orange; margin-bottom:15px; display:flex; justify-content:center; gap:30px; flex-wrap:wrap; }
+    .unpredictable-tag { background:linear-gradient(45deg,#ff00aa,#ffaa00); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:bold; font-size:1.8rem; text-shadow:0 0 15px magenta; margin-bottom:10px; }
+    .escrow { background:#0a1424; border-radius:50px; padding:12px 30px; display:inline-block; margin:0 auto 25px; border:2px solid gold; box-shadow:0 0 25px gold; font-weight:bold; color:#ffd966; font-size:1.4rem; }
+    .pool-info { background:#1e2a3a; border-radius:40px; padding:12px 30px; margin:10px auto 25px; border:2px solid cyan; box-shadow:0 0 15px cyan; font-size:1.6rem; color:#aaffee; display:flex; justify-content:center; gap:40px; flex-wrap:wrap; }
+    .players-container { display:flex; flex-wrap:wrap; justify-content:center; gap:30px; margin:30px 0; }
+    .player { flex:1 1 350px; background:#0e1a2b; border-radius:60px; padding:30px 20px; border:3px solid; text-align:center; }
+    .player.blue { border-color:#00a6ff; box-shadow:0 0 40px #00a6ff, inset 0 0 15px #0044ff; }
+    .player.red { border-color:#ff5f5f; box-shadow:0 0 40px #ff5f5f, inset 0 0 15px #b30000; }
+    .player-name { font-size:2.8rem; font-weight:700; margin-bottom:20px; }
+    .heart-container { width:100%; height:80px; background:#1a1f2f; border-radius:40px; margin:20px 0; position:relative; overflow:hidden; border:2px solid #ff3366; }
+    .heart-beat { width:100%; height:100%; background:linear-gradient(90deg, transparent, #ff3366, transparent); animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { opacity:0.3; transform:scaleX(0.5); } 50% { opacity:1; transform:scaleX(1.2); } 100% { opacity:0.3; transform:scaleX(0.5); } }
+    .beat-btn { background:transparent; border:3px solid; border-radius:60px; padding:16px 40px; font-size:2rem; font-weight:bold; color:white; cursor:pointer; margin:10px 0; }
+    .beat-btn.blue { border-color:cyan; }
+    .beat-btn.red { border-color:#f66; }
+    .beat-btn:disabled { opacity:0.3; }
+    .status-row { display:flex; justify-content:center; gap:40px; margin:30px 0 20px; flex-wrap:wrap; }
+    .timer-box { background:#0f1a24; border-radius:40px; padding:15px 35px; border:2px solid #ffbb33; }
+    .timer { font-size:4rem; color:#ffd966; }
+    .seed { font-size:1.5rem; background:#1c2a3c; padding:10px 25px; border-radius:40px; }
+    .rhythm { font-size:2.2rem; background:#2a1e2e; padding:10px 30px; border-radius:60px; border:2px solid #ff9900; color:#ffc107; }
+    .result { background:#051520; border-radius:70px; padding:25px; margin:30px 0 20px; border:3px solid #fff700; font-size:2.5rem; color:white; }
+    .public-verdict { background:#0c1a2a; border-radius:40px; padding:15px; margin:15px auto 20px; border:2px solid #ff66aa; font-size:1.8rem; color:#ffb3ff; }
+    .new-round-btn { background:#22ff88; border:none; color:black; font-size:2.5rem; padding:20px 50px; border-radius:70px; cursor:pointer; box-shadow:0 0 40px #22ff88; margin-top:10px; }
+    .footer { display:flex; justify-content:center; }
+  </style>
+</head>
+<body>
+<div class="game-area">
+  <h1>🧟 ZOMBIVIATOR</h1>
+  <div class="badge"><span>🟡 MEDIUM · COMPETITIVE ARENA</span><span>500 vs 500</span><span>⏱️ 15 SEC</span></div>
+  <div class="unpredictable-tag">⚡ SURVIVAL PULSE · HIDDEN IRREGULARITY ⚡</div>
+  <div style="text-align:center;"><span class="escrow">🔒 ESCROW LOCKED · SECRET RHYTHM SHIFT</span></div>
+  <div class="pool-info"><span>💰 TOTAL POOL: 1000</span><span>⚖️ COMMISSION: 10%</span><span>🏆 WINNER TAKES: 900</span></div>
+
+  <div class="players-container">
+    <div class="player blue">
+      <div class="player-name">🔵 BLUE</div>
+      <div class="heart-container"><div class="heart-beat"></div></div>
+      <button class="beat-btn blue" id="blueBeat">💓 BEAT</button>
+      <div id="blueStatus" style="font-size:1.5rem;">⏳ waiting</div>
+    </div>
+    <div class="player red">
+      <div class="player-name">🔴 RED</div>
+      <div class="heart-container"><div class="heart-beat"></div></div>
+      <button class="beat-btn red" id="redBeat">💓 BEAT</button>
+      <div id="redStatus" style="font-size:1.5rem;">⏳ waiting</div>
+    </div>
+  </div>
+
+  <div class="status-row">
+    <div class="timer-box"><span class="timer" id="timerLabel">15.0s</span></div>
+    <div class="seed" id="seedDisplay">🌱 SEED: ???</div>
+    <div class="rhythm" id="rhythmDisplay">🎵 RHYTHM: ???</div>
+  </div>
+
+  <div class="result" id="resultDisplay">⚔️ BATTLE IN PROGRESS</div>
+  <div class="public-verdict" id="publicVerdict">👁️ PUBLIC VERDICT: awaiting outcome</div>
+  <div class="footer"><button class="new-round-btn" id="newRoundBtn">🔄 NEW ROUND</button></div>
+</div>
+
+<script>
+(function() {
+  const blueBeat = document.getElementById('blueBeat');
+  const redBeat = document.getElementById('redBeat');
+  const blueStatus = document.getElementById('blueStatus');
+  const redStatus = document.getElementById('redStatus');
+  const timerLabel = document.getElementById('timerLabel');
+  const seedDisplay = document.getElementById('seedDisplay');
+  const rhythmDisplay = document.getElementById('rhythmDisplay');
+  const resultDisplay = document.getElementById('resultDisplay');
+  const publicVerdict = document.getElementById('publicVerdict');
+  const newRoundBtn = document.getElementById('newRoundBtn');
+
+  let gameActive = false;
+  let timeLeft = 15.0;
+  let timerInterval = null;
+  let beatInterval = null;
+
+  let blueBeats = [];
+  let redBeats = [];
+  let expectedInterval = 0; // hidden stable rhythm interval in ms
+  let seed = 0;
+
+  const TOTAL_POOL = 1000;
+  const WINNER_PRIZE = 900;
+
+  function generateHidden() {
+    seed = Math.floor(Math.random() * 1000000);
+    expectedInterval = 400 + Math.random() * 300; // between 400 and 700 ms
+  }
+
+  function calculateScore(beats) {
+    if (beats.length === 0) return 999;
+    let deviations = beats.map(t => Math.abs(t - expectedInterval));
+    let avgDev = deviations.reduce((a,b) => a+b, 0) / deviations.length;
+    return avgDev;
+  }
+
+  function endGame() {
+    if (!gameActive) return;
+    gameActive = false;
+    clearInterval(timerInterval);
+    clearInterval(beatInterval);
+    blueBeat.disabled = true;
+    redBeat.disabled = true;
+
+    let blueScore = calculateScore(blueBeats);
+    let redScore = calculateScore(redBeats);
+    let winner = (blueScore < redScore) ? '🔵 BLUE' : (redScore < blueScore) ? '🔴 RED' : (seed % 2 === 0) ? '🔵 BLUE' : '🔴 RED';
+
+    resultDisplay.innerHTML = `🏆 ${winner} WINS · +${WINNER_PRIZE}💰`;
+    rhythmDisplay.innerHTML = `🎵 RHYTHM: ${expectedInterval.toFixed(0)} ms`;
+    publicVerdict.innerHTML = `👁️ VERDICT: ${winner} · Blue avg dev:${blueScore.toFixed(1)} ms, Red avg dev:${redScore.toFixed(1)} ms`;
+  }
+
+  function tickTimer() {
+    if (!gameActive) return;
+    timeLeft -= 0.1;
+    if (timeLeft <= 0.0) {
+      timeLeft = 0.0;
+      timerLabel.textContent = '0.0s';
+      endGame();
+    } else {
+      timerLabel.textContent = timeLeft.toFixed(1) + 's';
+    }
+  }
+
+  function newRound() {
+    clearInterval(timerInterval);
+    clearInterval(beatInterval);
+    gameActive = true;
+    timeLeft = 15.0;
+    blueBeats = [];
+    redBeats = [];
+
+    generateHidden();
+
+    seedDisplay.textContent = `🌱 SEED: ${seed}`;
+    rhythmDisplay.innerHTML = '🎵 RHYTHM: ???';
+    resultDisplay.innerHTML = '⚔️ BATTLE IN PROGRESS';
+    publicVerdict.innerHTML = '👁️ PUBLIC VERDICT: awaiting outcome';
+    timerLabel.textContent = '15.0s';
+    blueStatus.textContent = '⏳ waiting';
+    redStatus.textContent = '⏳ waiting';
+
+    blueBeat.disabled = false;
+    redBeat.disabled = false;
+
+    timerInterval = setInterval(tickTimer, 100);
+  }
+
+  blueBeat.addEventListener('click', () => {
+    if (!gameActive) return;
+    let now = performance.now() % 2000; // relative time within round
+    blueBeats.push(now);
+    blueStatus.textContent = `💓 beats: ${blueBeats.length}`;
+  });
+
+  redBeat.addEventListener('click', () => {
+    if (!gameActive) return;
+    let now = performance.now() % 2000;
+    redBeats.push(now);
+    redStatus.textContent = `💓 beats: ${redBeats.length}`;
+  });
+
+  newRoundBtn.addEventListener('click', newRound);
+  newRound();
+})();
+</script>
+</body>
+</html>
